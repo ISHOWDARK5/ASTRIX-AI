@@ -1,0 +1,374 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "ASTRIX AI user profile, role, and account preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "username": { "type": "string" },
+        "role": { "type": "string", "enum": ["USER", "ADMIN", "SUPER_ADMIN"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "preferredTheme": { "type": "string", "enum": ["DARK", "LIGHT"] },
+        "notificationsEnabled": { "type": "boolean" },
+        "bio": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "lowBalanceThreshold": { "type": "integer" },
+        "emailAlertsEnabled": { "type": "boolean" },
+        "inAppAlertsEnabled": { "type": "boolean" },
+        "alertEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "email", "username", "role", "status", "preferredTheme", "notificationsEnabled", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator lookup entry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "grantedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "grantedBy", "createdAt"]
+    },
+    "CreditWallet": {
+      "title": "CreditWallet",
+      "description": "Independent ASTRIX AI credit wallet per user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "balance": { "type": "integer" },
+        "totalConsumed": { "type": "integer" },
+        "totalGranted": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "balance", "totalConsumed", "totalGranted", "updatedAt"]
+    },
+    "CreditTransaction": {
+      "title": "CreditTransaction",
+      "description": "Immutable ledger of credit grants, deductions, and refunds",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "amount": { "type": "integer" },
+        "balanceAfter": { "type": "integer" },
+        "transactionType": { "type": "string", "enum": ["WELCOME_BONUS", "CHAT_USAGE", "API_USAGE", "ADMIN_GRANT", "REFUND", "PACKAGE_GRANT"] },
+        "description": { "type": "string" },
+        "referenceId": { "type": "string" },
+        "modelId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "amount", "balanceAfter", "transactionType", "description", "createdAt"]
+    },
+    "AstrixModel": {
+      "title": "AstrixModel",
+      "description": "Registered AI model metadata, backend routing identifier, and credit rates",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "modelIdentifier": { "type": "string" },
+        "backendModelId": { "type": "string" },
+        "category": { "type": "string", "enum": ["ASTRIX_ORIGINAL", "CONNECTED", "CUSTOM"] },
+        "provider": { "type": "string", "enum": ["ASTRIX_CORE", "OPENAI_COMPATIBLE", "SELF_HOSTED"] },
+        "endpointUrl": { "type": "string" },
+        "description": { "type": "string" },
+        "capabilities": { "type": "array" },
+        "contextWindow": { "type": "integer" },
+        "maxOutputTokens": { "type": "integer" },
+        "inputCreditRate": { "type": "integer" },
+        "outputCreditRate": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ACTIVE", "BETA", "MAINTENANCE", "DISABLED"] },
+        "version": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "modelIdentifier", "backendModelId", "category", "provider", "description", "capabilities", "contextWindow", "maxOutputTokens", "inputCreditRate", "outputCreditRate", "status", "version", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "User workspace project with default system prompt and model",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "systemPrompt": { "type": "string" },
+        "defaultModelId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "description", "systemPrompt", "defaultModelId", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "AI chat conversation with persisted model selection",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "selectedModelId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "totalTokens": { "type": "integer" },
+        "totalCredits": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "selectedModelId", "totalTokens", "totalCredits", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message turn inside a conversation",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "conversationId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "assistant", "system"] },
+        "content": { "type": "string" },
+        "modelId": { "type": "string" },
+        "modelName": { "type": "string" },
+        "inputTokens": { "type": "integer" },
+        "outputTokens": { "type": "integer" },
+        "creditsUsed": { "type": "integer" },
+        "attachmentName": { "type": "string" },
+        "attachmentType": { "type": "string" },
+        "status": { "type": "string", "enum": ["COMPLETE", "ERROR", "STOPPED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "conversationId", "role", "content", "modelId", "modelName", "inputTokens", "outputTokens", "creditsUsed", "status", "createdAt"]
+    },
+    "ApiKeyRecord": {
+      "title": "ApiKeyRecord",
+      "description": "Hashed API key record with prefix, rate limit, and consumption counters",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "keyHash": { "type": "string" },
+        "keyPrefix": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "REVOKED"] },
+        "requestCount": { "type": "integer" },
+        "creditsUsed": { "type": "integer" },
+        "rateLimitRpm": { "type": "integer" },
+        "monthlyCreditLimit": { "type": "integer" },
+        "lastUsedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "keyHash", "keyPrefix", "status", "requestCount", "creditsUsed", "rateLimitRpm", "monthlyCreditLimit", "createdAt", "updatedAt"]
+    },
+    "ApiUsageRecord": {
+      "title": "ApiUsageRecord",
+      "description": "API gateway request log and token/credit metering",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "apiKeyId": { "type": "string" },
+        "apiKeyName": { "type": "string" },
+        "modelId": { "type": "string" },
+        "endpoint": { "type": "string" },
+        "inputTokens": { "type": "integer" },
+        "outputTokens": { "type": "integer" },
+        "creditsUsed": { "type": "integer" },
+        "latencyMs": { "type": "integer" },
+        "requestStatus": { "type": "string" },
+        "errorMessage": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "apiKeyId", "apiKeyName", "modelId", "endpoint", "inputTokens", "outputTokens", "creditsUsed", "latencyMs", "requestStatus", "createdAt"]
+    },
+    "ModelLabJob": {
+      "title": "ModelLabJob",
+      "description": "ASTRIX Model Lab fine-tuning, dataset, and deployment job",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "modelName": { "type": "string" },
+        "baseModelId": { "type": "string" },
+        "version": { "type": "string" },
+        "datasetName": { "type": "string" },
+        "datasetSamples": { "type": "integer" },
+        "trainingStatus": { "type": "string", "enum": ["DRAFT", "QUEUED", "TRAINING", "DEPLOYED", "FAILED"] },
+        "endpointUrl": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "modelName", "baseModelId", "version", "datasetName", "datasetSamples", "trainingStatus", "notes", "createdAt", "updatedAt"]
+    },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Global administrator configuration for free credits, rate limits, and packages",
+      "type": "object",
+      "properties": {
+        "freeWelcomeCredits": { "type": "integer" },
+        "defaultRateLimitRpm": { "type": "integer" },
+        "maintenanceMode": { "type": "boolean" },
+        "packagesSummary": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["freeWelcomeCredits", "defaultRateLimitRpm", "maintenanceMode", "packagesSummary", "updatedBy", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Security and administrative audit log entry",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorEmail", "action", "targetId", "details", "createdAt"]
+    },
+    "CreditAlert": {
+      "title": "CreditAlert",
+      "description": "Automated low-balance credit alert log and email dispatch status",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "balanceAtTrigger": { "type": "integer" },
+        "threshold": { "type": "integer" },
+        "recipientEmail": { "type": "string" },
+        "channel": { "type": "string", "enum": ["IN_APP", "EMAIL", "BOTH"] },
+        "emailStatus": { "type": "string", "enum": ["QUEUED", "OPENED_IN_MAIL_APP", "DISABLED"] },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "acknowledged": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "balanceAtTrigger", "threshold", "recipientEmail", "channel", "emailStatus", "subject", "message", "acknowledged", "createdAt"]
+    },
+    "MailNotification": {
+      "title": "MailNotification",
+      "description": "Automated email notification dispatch queue document",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "to": { "type": "array" },
+        "message": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "to", "message", "createdAt"]
+    },
+    "WebhookEndpoint": {
+      "title": "WebhookEndpoint",
+      "description": "Developer portal webhook endpoint registration and event subscriptions",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "url": { "type": "string" },
+        "secretHash": { "type": "string" },
+        "secretPrefix": { "type": "string" },
+        "events": { "type": "array" },
+        "status": { "type": "string", "enum": ["ACTIVE", "PAUSED"] },
+        "deliveryCount": { "type": "integer" },
+        "failureCount": { "type": "integer" },
+        "lastDeliveryStatus": { "type": "string" },
+        "lastDeliveredAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "url", "secretHash", "secretPrefix", "events", "status", "deliveryCount", "failureCount", "createdAt", "updatedAt"]
+    },
+    "WebhookDelivery": {
+      "title": "WebhookDelivery",
+      "description": "Immutable webhook HTTP delivery log with HMAC-SHA256 signature verification metadata",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "webhookId": { "type": "string" },
+        "webhookName": { "type": "string" },
+        "endpointUrl": { "type": "string" },
+        "eventType": { "type": "string" },
+        "payloadPreview": { "type": "string" },
+        "signatureHeader": { "type": "string" },
+        "signatureVerified": { "type": "boolean" },
+        "httpStatus": { "type": "integer" },
+        "deliveryStatus": { "type": "string", "enum": ["DELIVERED", "FAILED"] },
+        "latencyMs": { "type": "integer" },
+        "responseSummary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "webhookId", "webhookName", "endpointUrl", "eventType", "payloadPreview", "signatureHeader", "signatureVerified", "httpStatus", "deliveryStatus", "latencyMs", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles and RBAC roles"
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Verified administrator UIDs"
+    },
+    "/creditWallets/{userId}": {
+      "schema": { "$ref": "#/entities/CreditWallet" },
+      "description": "Independent user credit wallets"
+    },
+    "/users/{userId}/creditTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/CreditTransaction" },
+      "description": "Immutable user credit ledger"
+    },
+    "/users/{userId}/creditAlerts/{alertId}": {
+      "schema": { "$ref": "#/entities/CreditAlert" },
+      "description": "Automated low-balance credit alert records"
+    },
+    "/mail/{mailId}": {
+      "schema": { "$ref": "#/entities/MailNotification" },
+      "description": "Automated Trigger Email notification queue"
+    },
+    "/models/{modelId}": {
+      "schema": { "$ref": "#/entities/AstrixModel" },
+      "description": "ASTRIX model registry"
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "User prompt workspaces"
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "User AI chat conversations"
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages within a conversation"
+    },
+    "/users/{userId}/apiKeys/{keyId}": {
+      "schema": { "$ref": "#/entities/ApiKeyRecord" },
+      "description": "Hashed user API keys"
+    },
+    "/users/{userId}/apiUsage/{usageId}": {
+      "schema": { "$ref": "#/entities/ApiUsageRecord" },
+      "description": "API gateway request usage logs"
+    },
+    "/users/{userId}/webhooks/{webhookId}": {
+      "schema": { "$ref": "#/entities/WebhookEndpoint" },
+      "description": "Registered developer webhook endpoints"
+    },
+    "/users/{userId}/webhookDeliveries/{deliveryId}": {
+      "schema": { "$ref": "#/entities/WebhookDelivery" },
+      "description": "Webhook HTTP delivery logs"
+    },
+    "/modelLabJobs/{jobId}": {
+      "schema": { "$ref": "#/entities/ModelLabJob" },
+      "description": "Model Lab training and deployment jobs"
+    },
+    "/platformConfig/{configId}": {
+      "schema": { "$ref": "#/entities/PlatformConfig" },
+      "description": "Global platform configuration"
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin audit trail"
+    }
+  }
+}
